@@ -5,7 +5,7 @@
 //  Created by Максим Грищенков on 06.05.2026.
 //
 
-protocol PurschaseServiceProtocol {
+protocol PurchaseServiceProtocol {
 
     func purchase(plan: SubscriptionPlan) async throws
     

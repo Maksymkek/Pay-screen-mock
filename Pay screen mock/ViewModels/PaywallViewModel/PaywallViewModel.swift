@@ -12,16 +12,46 @@ internal import Combine
 final class PaywallViewModel: ObservableObject {
 
     @Published var state: PaywallViewState
-    private let purchaseService: PurschaseServiceProtocol
+    private let purchaseService: PurchaseServiceProtocol
+    @Published var plans: [SubscriptionPlan] = []
 
-    init(purchaseService: PurschaseServiceProtocol, state: PaywallViewState) {
+    init(purchaseService: PurchaseServiceProtocol) {
         self.purchaseService = purchaseService
-        self.state = state
+        self.state = PaywallViewState( purchaseState: .loading)
     }
 
-    func selectPlan(_ plan: SubscriptionPlan){}
+    func selectPlan(_ plan: SubscriptionPlan){
+        state = state.copyWith(selectedPlan: plan)
+    }
+    
+    func fetchPlans() async {
+        state = state.copyWith(purchaseState: .loading)
+        do {
+            plans = try await purchaseService.fetchPlans()
+            state = state
+                .copyWith( selectedPlan: plans.first, purchaseState: .idle)
+        }
+        catch{
+            state = state.copyWith(purchaseState: .failed("Failed to load plans. Please try again later."))
+        }
+    }
 
-    func purchase(){}
+    func purchase() async{
+        state = state.copyWith(purchaseState: .loading)
+        if let selectedPlan = state.selectedPlan{
+            do {
+                try await purchaseService.purchase(plan: selectedPlan)
+                state = state.copyWith(purchaseState: .idle)
+            }
+            catch{
+                state = state.copyWith(purchaseState: .failed(error.localizedDescription))
+            }
+        }
+        else {
+            state = state.copyWith(purchaseState: .failed("Please select a subscription plan."))
+        }
+        
+    }
 
     func restorePurchases(){}
 

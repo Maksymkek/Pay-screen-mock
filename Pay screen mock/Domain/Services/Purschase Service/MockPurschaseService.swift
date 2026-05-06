@@ -7,23 +7,26 @@
 
 import Foundation
 
-actor MockPurchaseService: PurschaseServiceProtocol {
+actor MockPurchaseService: PurchaseServiceProtocol {
    
     private let mockPlans: [SubscriptionPlan] = [
         SubscriptionPlan(
             id: UUID(),
-            type: .monthly,
+            type: .yearly,
             billingPeriod: .month,
-            price: .init(amount: 14.99, currencyCode: "USD"),
-            trialPeriod: .init(value: 7, unit: .day)
+            price: .init(amount: 129.99, currencyCode: "$"),
+            trialPeriod: nil,
+            isBestValue: true
         ),
         SubscriptionPlan(
             id: UUID(),
-            type: .yearly,
+            type: .monthly,
             billingPeriod: .month,
-            price: .init(amount: 129.99, currencyCode: "USD"),
-            trialPeriod: nil
+            price: .init(amount: 14.99, currencyCode: "$"),
+            trialPeriod: .init(value: 7, unit: .day),
+            isBestValue: false
         )
+        
     ]
 
     func purchase(plan: SubscriptionPlan) async throws {

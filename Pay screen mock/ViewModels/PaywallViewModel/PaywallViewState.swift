@@ -7,9 +7,26 @@
 
 struct PaywallViewState {
     
-    var plans: [SubscriptionPlan]
     var selectedPlan: SubscriptionPlan?
     var purchaseState: PurchaseState
+
+    init(
+        selectedPlan: SubscriptionPlan? = nil,
+        purchaseState: PurchaseState = .idle
+    ) {
+        self.selectedPlan = selectedPlan
+        self.purchaseState = purchaseState
+    }
+
+    func copyWith(
+        selectedPlan: SubscriptionPlan?? = nil,
+        purchaseState: PurchaseState? = nil
+    ) -> PaywallViewState {
+        PaywallViewState(
+            selectedPlan: selectedPlan ?? self.selectedPlan,
+            purchaseState: purchaseState ?? self.purchaseState
+        )
+    }
 }
 
 enum PurchaseState: Equatable {

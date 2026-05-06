@@ -12,6 +12,7 @@ struct SubscriptionPlan: Identifiable, Equatable {
     let billingPeriod: BillingPeriod
     let price: SubscriptionPrice
     let trialPeriod: TrialPeriod?
+    let isBestValue: Bool
     
     struct TrialPeriod: Equatable {
 
@@ -70,7 +71,7 @@ extension SubscriptionPlan {
           case .monthly:
                 return "Billed monthly"
            case .yearly:
-            return "\((price.amount/12))"
+            return "$\((price.amount/12).rounded()) / month | Save 30%"
         }
     }
 }
