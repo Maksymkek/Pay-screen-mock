@@ -8,31 +8,29 @@
 import SwiftUI
 
 struct SubscriptionPlanCard: View {
-    
+
     var plan: SubscriptionPlan
     var isSelected: Bool
-    
+
     var body: some View {
-        
         HStack(spacing: 8) {
             if isSelected {
                 Image(systemName: "checkmark.circle.fill")
                     .foregroundColor(.blue)
                     .font(.system(size: 20, weight: .semibold))
-            }
-            else {
+            } else {
                 Image(systemName: "circle")
-                    .foregroundColor(.lightGray)
+                    .foregroundColor(.appLightGray)
                     .bold()
                     .font(.system(size: 20))
             }
             VStack(alignment: .leading, spacing: 2) {
-                HStack (spacing: 8){
+                HStack(spacing: 8) {
                     Text(plan.type.title)
                         .font(.system(size: 17, weight: .semibold))
                     if plan.isBestValue {
                         Text("BEST VALUE")
-                            .font(.system(size: 10,weight: .semibold))
+                            .font(.system(size: 10, weight: .semibold))
                             .foregroundStyle(.white)
                             .padding(.horizontal, 8).padding(.vertical, 2)
                             .background(.green)

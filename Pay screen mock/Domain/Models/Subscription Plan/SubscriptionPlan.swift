@@ -7,6 +7,7 @@
 import Foundation
 
 struct SubscriptionPlan: Identifiable, Equatable {
+    
     let id: UUID
     let type: PlanType
     let billingPeriod: BillingPeriod
@@ -27,6 +28,7 @@ struct SubscriptionPlan: Identifiable, Equatable {
     }
     
     struct SubscriptionPrice : Equatable {
+        
         let amount : Decimal
         let currencyCode : String
     }
@@ -63,6 +65,7 @@ struct SubscriptionPlan: Identifiable, Equatable {
 }
 
 extension SubscriptionPlan {
+    
     var subTitle : String {
         if let trialPeriod {
             return "\(trialPeriod.value)-\(trialPeriod.unit.rawValue)\(trialPeriod.value > 1 ? "s" : "") free trial, then billed \(type.title.lowercased())"

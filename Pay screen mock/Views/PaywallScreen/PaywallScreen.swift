@@ -7,9 +7,15 @@
 import SwiftUI
 
 struct PaywallScreen: View {
+
     @StateObject var viewModel: PaywallViewModel
-    @State private var purchaseAlert: PurchaseAlert?
-    
+    @State private var paywallAlert: PaywallAlert?
+    @State private var showAlert: Bool = false
+    var isPurchaseLoading: Bool {
+        if case .loading = viewModel.state.purchaseState { return true }
+        return false
+    }
+
     init(viewModel: PaywallViewModel) {
         self._viewModel = StateObject(wrappedValue: viewModel)
     }
@@ -40,39 +46,42 @@ struct PaywallScreen: View {
         .task {
             await viewModel.prepareScreenIfNeeded()
         }
-        .alert(item: $purchaseAlert) { alert in
-            Alert(
-                title: Text(alert.title),
-                message: Text(alert.message),
-                dismissButton: alert.isDismissible
-                    ? .default(Text("OK")) {
-                        viewModel.clearPurchaseFeedback()
-                    }
-                    : nil
-            )
+        .alert(paywallAlert?.title ?? "", isPresented: $showAlert) {
+            Button("OK") {
+                 viewModel.clearError()
+            }
+        } message: {
+            Text(paywallAlert?.message ?? "")
+        }
+        .overlay {
+            if isPurchaseLoading {
+                ZStack {
+                    Color.black.opacity(0.2)
+                        .ignoresSafeArea()
+                    ProgressView("Operation in progress...")
+                        .padding(16)
+                        .background(.thinMaterial)
+                        .cornerRadius(12)
+                }
+            }
         }
         .onChange(of: viewModel.state.purchaseState) { purchaseState in
+            showAlert = true
             switch purchaseState {
-            case .idle:
-                purchaseAlert = nil
-            case .loading:
-                purchaseAlert = PurchaseAlert(
-                    title: "Payment in progress",
-                    message: "Please, wait...",
-                    isDismissible: false
-                )
             case .success:
-                purchaseAlert = PurchaseAlert(
+                paywallAlert = PaywallAlert(
                     title: "Success",
-                    message: "Operation is completed.",
-                    isDismissible: true
+                    message: "Operation is completed."
                 )
             case .failed(let message):
-                purchaseAlert = PurchaseAlert(
+                paywallAlert = PaywallAlert(
                     title: "Error",
-                    message: message,
-                    isDismissible: true
+                    message: message
                 )
+
+            default:
+                paywallAlert = nil
+                showAlert = false
             }
         }
     }
@@ -169,6 +178,7 @@ struct PaywallScreen: View {
                             )
                             .cornerRadius(12)
                         }
+                        .disabled(isPurchaseLoading)
                         Text(
                             "Auto-renews at the price above until canceled in Settings Cancel at least 24h before renewal."
                         )
@@ -227,11 +237,10 @@ struct PaywallScreen: View {
     }
 }
 
-private struct PurchaseAlert: Identifiable {
+private struct PaywallAlert: Identifiable {
     let id = UUID()
     let title: String
     let message: String
-    let isDismissible: Bool
 }
 
 #Preview {

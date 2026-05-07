@@ -7,6 +7,7 @@
 import Foundation
 
 extension Decimal {
+    
     func rounded(
         scale: Int = 2,
         roundingMode: NSDecimalNumber.RoundingMode = .plain

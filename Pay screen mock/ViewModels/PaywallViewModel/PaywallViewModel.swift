@@ -5,22 +5,16 @@
 //  Created by Максим Грищенков on 06.05.2026.
 //
 
-import Foundation
 internal import Combine
+import Foundation
 
 @MainActor
 final class PaywallViewModel: ObservableObject {
 
     @Published var state: PaywallViewState
-    private let purchaseService: PurchaseServiceProtocol
     @Published var plans: [SubscriptionPlan] = []
+    private let purchaseService: PurchaseServiceProtocol
     private var hasPreparedScreen = false
-    
-    var errorMessage: String? {
-        if case let .failed(message) = state.screenState { return message }
-        if case let .failed(message) = state.purchaseState { return message }
-        return nil
-    }
 
     init(purchaseService: PurchaseServiceProtocol) {
         self.purchaseService = purchaseService
@@ -30,10 +24,10 @@ final class PaywallViewModel: ObservableObject {
         )
     }
 
-    func selectPlan(_ plan: SubscriptionPlan){
+    func selectPlan(_ plan: SubscriptionPlan) {
         state = state.copyWith(selectedPlan: plan)
     }
-    
+
     func prepareScreen() async {
         await fetchPlans()
     }
@@ -43,21 +37,30 @@ final class PaywallViewModel: ObservableObject {
         hasPreparedScreen = true
         await fetchPlans()
     }
-    
+
     private func fetchPlans() async {
-        state = state
+        state =
+            state
             .copyWith(screenState: .loading)
         do {
             plans = try await purchaseService.fetchPlans()
-            state = state
-                .copyWith( selectedPlan: plans.first, screenState: .idle)
-        }
-        catch{
-            state = state.copyWith(screenState: .failed("Failed to load plans. Please try again later."))
+            state =
+                state
+                .copyWith(selectedPlan: plans.first, screenState: .idle)
+        } catch {
+            state =
+                state
+                .copyWith(
+                    screenState:
+                        .failed(
+                            "Failed to load subscription plans. \(error.localizedDescription)"
+                        )
+                )
         }
     }
 
     func purchase() async {
+        guard state.purchaseState != .loading else { return }
         state = state.copyWith(purchaseState: .loading)
 
         guard let selectedPlan = state.selectedPlan else {
@@ -76,34 +79,24 @@ final class PaywallViewModel: ObservableObject {
         }
     }
 
-    func restorePurchases() async{
+    func restorePurchases() async {
+        guard state.purchaseState != .loading else { return }
         state = state.copyWith(purchaseState: .loading)
         do {
             try await purchaseService.restorePurchases()
             state = state.copyWith(purchaseState: .success)
-        }
-        catch{
-            state = state
+        } catch {
+            state =
+                state
                 .copyWith(
                     purchaseState: .failed(error.localizedDescription),
                 )
         }
     }
 
-    func openTerms(){}
-
-    func openPrivacy(){}
-    
     func clearError() {
-        if case .failed = state.screenState {
-            state = state.copyWith(screenState: .idle)
-        }
         if case .failed = state.purchaseState {
             state = state.copyWith(purchaseState: .idle)
         }
-    }
-
-    func clearPurchaseFeedback() {
-        state = state.copyWith(purchaseState: .idle)
     }
 }
